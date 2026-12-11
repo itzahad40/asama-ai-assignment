@@ -189,13 +189,32 @@ class RoutingEngine:
                 f"Candidate Agents JSON: {json.dumps(candidate_payload)}"
             )
 
+            inline_schema = {
+                "type": "object",
+                "properties": {
+                    "judgements": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "agent_id": {"type": "string"},
+                                "score": {"type": "number"},
+                                "rationale": {"type": "string"},
+                            },
+                            "required": ["agent_id", "score", "rationale"],
+                        },
+                    }
+                },
+                "required": ["judgements"],
+            }
+
             response = client.models.generate_content(
                 model=self.settings.gemini_model,
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     temperature=0.1,
                     response_mime_type="application/json",
-                    response_json_schema=BatchJudgementResponse.model_json_schema(),
+                    response_json_schema=inline_schema,
                 ),
             )
             parsed = BatchJudgementResponse.model_validate_json(response.text)

@@ -361,14 +361,15 @@ class HardwareQAAgent:
 
             client = genai.Client(api_key=api_key.strip())
             tool_specs = get_registered_tool_specs(self.capabilities)
-            declarations = [
-                types.FunctionDeclaration(
-                    name=spec.name,
-                    description=spec.description,
-                    parameters_json_schema=spec.parameters_json_schema,
-                )
-                for spec in tool_specs
-            ]
+            declarations = []
+            for spec in tool_specs:
+                decl_kwargs: dict[str, Any] = {
+                    "name": spec.name,
+                    "description": spec.description,
+                }
+                if spec.parameters_json_schema.get("properties"):
+                    decl_kwargs["parameters_json_schema"] = spec.parameters_json_schema
+                declarations.append(types.FunctionDeclaration(**decl_kwargs))
             gemini_tool = types.Tool(function_declarations=declarations)
 
             contents: list[types.Content] = []
