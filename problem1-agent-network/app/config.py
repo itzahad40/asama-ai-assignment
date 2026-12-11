@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 from functools import lru_cache
 from pathlib import Path
 from typing import Optional
@@ -13,6 +15,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BASE_DIR = Path(__file__).resolve().parent.parent
 ROOT_ENV = BASE_DIR.parent / ".env"
 LOCAL_ENV = BASE_DIR / ".env"
+
+
+def _default_sqlite_path() -> str:
+    if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        return str(Path(tempfile.gettempdir()) / "asama_agent_network.db")
+    return str(BASE_DIR / "data" / "agent_network.db")
 
 
 class Settings(BaseSettings):
@@ -29,7 +37,7 @@ class Settings(BaseSettings):
 
     # Database: PostgreSQL+pgvector URL or fallback SQLite path
     database_url: Optional[str] = Field(default=None)
-    sqlite_path: str = Field(default=str(BASE_DIR / "data" / "agent_network.db"))
+    sqlite_path: str = Field(default_factory=_default_sqlite_path)
 
     # Gemini API configuration
     gemini_api_key: Optional[str] = Field(default=None)

@@ -1,0 +1,9 @@
+.venv/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+**/tests/
+**/*.db
+.env
+.env.*
+problem1-agent-network/frontend/
