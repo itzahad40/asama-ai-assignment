@@ -14,6 +14,8 @@ COPY problem1-agent-network ./problem1-agent-network
 COPY problem2-linux-hw-assistant ./problem2-linux-hw-assistant
 COPY --from=frontend-builder /app/static ./problem1-agent-network/app/static
 
+RUN mkdir -p /workspace/problem1-agent-network/data && chmod 777 /workspace/problem1-agent-network/data
+
 ENV PYTHONPATH=/workspace/problem1-agent-network:/workspace/problem2-linux-hw-assistant/src
 ENV PORT=8000
 EXPOSE 8000

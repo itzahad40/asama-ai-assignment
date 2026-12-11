@@ -1,3 +1,13 @@
+---
+title: Asama.ai AI Engineering Assignment
+emoji: ⚡
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 8000
+pinned: false
+---
+
 # Asama.ai — AI Engineering Assignment
 
 Complete implementation of **both** assignment problems in one clean monorepo, deployable as a single Render Web Service with an interactive evaluation dashboard.
