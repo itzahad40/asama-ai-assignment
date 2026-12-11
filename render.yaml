@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: asama-ai-assignment
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r problem1-agent-network/requirements.txt
+    startCommand: cd problem1-agent-network && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: GEMINI_EMBED_MODEL
+        value: gemini-embedding-001
+      - key: EMBEDDING_DIM
+        value: "1536"
+      - key: RERANK_THRESHOLD
+        value: "0.75"
+      - key: AUTO_SIMULATE_LOCAL_AGENTS
+        value: "true"
+      - key: DATABASE_URL
+        sync: false

@@ -1,0 +1,9 @@
+processor	: 0
+model name	: 13th Gen Intel(R) Core(TM) i7-13620H
+physical id	: 0
+core id		: 0
+
+processor	: 1
+model name	: 13th Gen Intel(R) Core(TM) i7-13620H
+physical id	: 0
+core id		: 1

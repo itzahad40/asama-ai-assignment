@@ -1,0 +1,4 @@
+# Scoped passwordless read-only hardware inspection for hw-assistant
+# Install with: sudo cp sudoers-hw-assistant.example /etc/sudoers.d/hw-assistant && sudo chmod 0440 /etc/sudoers.d/hw-assistant
+# Replace `ahad` with your non-root Linux username. Never run the LLM agent itself as root.
+ahad ALL=(ALL) NOPASSWD: /usr/sbin/dmidecode -t memory, /usr/sbin/dmidecode -t baseboard

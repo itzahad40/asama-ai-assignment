@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hw-assistant"
+version = "1.0.0"
+description = "Safe local Linux Hardware Q&A Assistant with allow-listed tool calling"
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.15.0",
+    "rich>=13.9.0",
+    "pydantic>=2.10.0,<3.0.0",
+    "pydantic-settings>=2.6.0,<3.0.0",
+    "httpx>=0.28.0",
+    "google-genai>=1.0.0",
+    "python-dotenv>=1.0.1",
+]
+
+[project.scripts]
+hw-qa = "hw_assistant.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]

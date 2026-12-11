@@ -1,0 +1,33 @@
+{
+  "blockdevices": [
+    {
+      "name": "nvme0n1",
+      "size": "953.9G",
+      "type": "disk",
+      "mountpoint": null,
+      "model": "Samsung SSD 990 PRO 1TB",
+      "rota": false,
+      "tran": "nvme",
+      "children": [
+        {
+          "name": "nvme0n1p1",
+          "size": "512M",
+          "type": "part",
+          "mountpoint": "/boot/efi",
+          "model": null,
+          "rota": false,
+          "tran": "nvme"
+        },
+        {
+          "name": "nvme0n1p2",
+          "size": "953.4G",
+          "type": "part",
+          "mountpoint": "/",
+          "model": null,
+          "rota": false,
+          "tran": "nvme"
+        }
+      ]
+    }
+  ]
+}

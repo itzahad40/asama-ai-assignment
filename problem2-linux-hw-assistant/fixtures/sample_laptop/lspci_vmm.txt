@@ -1,0 +1,19 @@
+Slot:	00:02.0
+Class:	VGA compatible controller
+Vendor:	Intel Corporation
+Device:	Raptor Lake-P [UHD Graphics]
+SVendor:	Lenovo
+Driver:	i915
+
+Slot:	01:00.0
+Class:	3D controller
+Vendor:	NVIDIA Corporation
+Device:	AD107M [GeForce RTX 4060 Max-Q / Mobile]
+SVendor:	Lenovo
+Driver:	nvidia
+
+Slot:	00:14.3
+Class:	Network controller
+Vendor:	Intel Corporation
+Device:	Raptor Lake PCH CNVi WiFi
+Driver:	iwlwifi

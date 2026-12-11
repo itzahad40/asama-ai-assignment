@@ -1,0 +1,6 @@
+# dmidecode 3.5
+Handle 0x0002, DMI type 2, 17 bytes
+Base Board Information
+	Manufacturer: LENOVO
+	Product Name: 21HD004CUS
+	Version: SDK0T76530 WIN
