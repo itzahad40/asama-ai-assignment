@@ -259,8 +259,9 @@ class NetworkStore:
         blocked_domains: list[str],
         is_active: bool = True,
         trust_score: float = 1.0,
+        agent_id: Optional[str] = None,
     ) -> AgentRecord:
-        agent_id = str(uuid.uuid4())
+        agent_id = agent_id or str(uuid.uuid4())
         created_at = utc_now_iso()
 
         if self.settings.uses_postgres:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import secrets
+import uuid
 from typing import Any
 
 from app.db.store import NetworkStore
@@ -115,10 +116,14 @@ def seed_demo_agents(store: NetworkStore, embedder: EmbeddingService) -> int:
 
     created = 0
     for spec in DEMO_ENTERPRISE_AGENTS:
+        deterministic_id = str(
+            uuid.uuid5(uuid.NAMESPACE_DNS, f"asama.agent.{spec['company_name'].lower()}")
+        )
         emb, _ = embedder.embed_text(
             f"{spec['company_name']} ({spec['industry_category']}): {spec['interest_manifesto']}"
         )
         store.create_agent(
+            agent_id=deterministic_id,
             company_name=spec["company_name"],
             industry_category=spec["industry_category"],
             domain=spec["domain"],

@@ -96,6 +96,7 @@ class SecurityCheckResult(BaseModel):
 class RoutingDecisionItem(BaseModel):
     """Detailed per-agent evaluation trace through the 3-stage routing pipeline."""
 
+    id: str = ""
     target_agent_id: str
     target_company: str
     target_industry: str

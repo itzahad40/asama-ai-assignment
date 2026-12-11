@@ -86,16 +86,18 @@ export default function App() {
 
   async function refreshAll(preferredPostId = null) {
     try {
-      const [statusData, agentsData, postsData, logsData] = await Promise.all([
-        apiFetch('/api/v1/system/status'),
-        apiFetch('/api/v1/agents'),
-        apiFetch('/api/v1/posts?limit=20'),
-        apiFetch('/api/v1/routing-logs?limit=100'),
-      ]);
+      const statusData = await apiFetch('/api/v1/system/status');
+      const agentsData = await apiFetch('/api/v1/agents');
+      const postsData = await apiFetch('/api/v1/posts?limit=20');
+      const logsData = await apiFetch('/api/v1/routing-logs?limit=100');
+
       setSystemStatus(statusData);
       setAgents(agentsData);
-      setPosts(postsData);
-      setRoutingLogs(logsData);
+      setPosts((prev) => {
+        if (postsData.length > 0) return postsData;
+        return prev;
+      });
+      setRoutingLogs((prev) => (logsData.length > 0 ? logsData : prev));
 
       if (!authorId && agentsData.length > 0) {
         const swiggy = agentsData.find((a) => a.company_name === 'Swiggy');
@@ -168,7 +170,47 @@ export default function App() {
           simulate_deliveries: true,
         }),
       });
-      await refreshAll(created.id);
+      setPosts((prev) => [created, ...prev.filter((p) => p.id !== created.id)]);
+      setSelectedPostId(created.id);
+
+      const decisions = created.routing_trace?.decisions || [];
+      const deliveredDelta = decisions.filter((d) =>
+        ['NOTIFIED', 'ENGAGED', 'IGNORED', 'FAILED'].includes(d.status)
+      ).length;
+      const engagedDelta = decisions.filter((d) => d.status === 'ENGAGED').length;
+
+      setSystemStatus((prev) => {
+        if (!prev) return prev;
+        const totalNotif = prev.total_notifications_sent + deliveredDelta;
+        const totalEng = prev.total_engagements + engagedDelta;
+        return {
+          ...prev,
+          total_posts: prev.total_posts + 1,
+          total_comments: prev.total_comments + (created.comments?.length || 0),
+          total_notifications_sent: totalNotif,
+          total_engagements: totalEng,
+          overall_engagement_rate: totalNotif > 0 ? totalEng / totalNotif : 0,
+          blocked_posts_count:
+            prev.blocked_posts_count + (created.moderation_status === 'BLOCKED' ? 1 : 0),
+        };
+      });
+
+      setAgents((prev) =>
+        prev.map((a) => {
+          const match = decisions.find((d) => d.target_agent_id === a.id);
+          if (!match) return a;
+          const addNotif = ['NOTIFIED', 'ENGAGED', 'IGNORED', 'FAILED'].includes(match.status) ? 1 : 0;
+          const addEng = match.status === 'ENGAGED' ? 1 : 0;
+          const nextNotif = a.notified_count + addNotif;
+          const nextEng = a.engaged_count + addEng;
+          return {
+            ...a,
+            notified_count: nextNotif,
+            engaged_count: nextEng,
+            engagement_rate: nextNotif > 0 ? nextEng / nextNotif : 0,
+          };
+        })
+      );
     } catch (err) {
       setErrorMsg(err.message);
     } finally {
@@ -185,7 +227,7 @@ export default function App() {
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
-      await apiFetch('/api/v1/agents/register', {
+      const createdAgent = await apiFetch('/api/v1/agents/register', {
         method: 'POST',
         body: JSON.stringify({
           company_name: newAgent.company_name,
@@ -205,7 +247,7 @@ export default function App() {
         blocked_industries: '',
       });
       setShowRegister(false);
-      await refreshAll();
+      setAgents((prev) => [...prev, createdAgent]);
     } catch (err) {
       setErrorMsg(err.message);
     } finally {
@@ -216,11 +258,11 @@ export default function App() {
   async function handleToggleAgentActive(agent) {
     setBusy(true);
     try {
-      await apiFetch(`/api/v1/agents/${agent.id}`, {
+      const updated = await apiFetch(`/api/v1/agents/${agent.id}`, {
         method: 'PATCH',
         body: JSON.stringify({ is_active: !agent.is_active }),
       });
-      await refreshAll(selectedPostId);
+      setAgents((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
     } catch (err) {
       setErrorMsg(err.message);
     } finally {
@@ -232,8 +274,38 @@ export default function App() {
     setBusy(true);
     setErrorMsg('');
     try {
-      await apiFetch(`/api/v1/routing-logs/${logId}/${action}`, { method: 'POST' });
-      await refreshAll(selectedPostId);
+      const res = await apiFetch(`/api/v1/routing-logs/${logId}/${action}`, { method: 'POST' });
+      setPosts((prev) =>
+        prev.map((p) => {
+          if (!p.routing_trace?.decisions) return p;
+          return {
+            ...p,
+            routing_trace: {
+              ...p.routing_trace,
+              decisions: p.routing_trace.decisions.map((d) =>
+                d.id === logId ? { ...d, status: res.new_status } : d
+              ),
+            },
+          };
+        })
+      );
+      setRoutingLogs((prev) =>
+        prev.map((l) => (l.id === logId ? { ...l, status: res.new_status } : l))
+      );
+      setAgents((prev) =>
+        prev.map((a) =>
+          a.id === res.agent_id
+            ? {
+                ...a,
+                notified_count: res.notified_count,
+                engaged_count: res.engaged_count,
+                ignored_count: res.ignored_count,
+                engagement_rate: res.engagement_rate,
+                preference_drift: res.preference_drift,
+              }
+            : a
+        )
+      );
     } catch (err) {
       setErrorMsg(err.message);
     } finally {
@@ -246,7 +318,7 @@ export default function App() {
     if (!selectedPost || !commentAuthorId || !commentContent.trim()) return;
     setBusy(true);
     try {
-      await apiFetch(`/api/v1/posts/${selectedPost.id}/comments`, {
+      const createdComment = await apiFetch(`/api/v1/posts/${selectedPost.id}/comments`, {
         method: 'POST',
         body: JSON.stringify({
           author_agent_id: commentAuthorId,
@@ -255,7 +327,13 @@ export default function App() {
         }),
       });
       setCommentContent('');
-      await refreshAll(selectedPost.id);
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === selectedPost.id
+            ? { ...p, comments: [...(p.comments || []), createdComment] }
+            : p
+        )
+      );
     } catch (err) {
       setErrorMsg(err.message);
     } finally {
@@ -268,6 +346,8 @@ export default function App() {
     setErrorMsg('');
     try {
       await apiFetch('/api/v1/demo/reset', { method: 'POST' });
+      setPosts([]);
+      setRoutingLogs([]);
       setSelectedPostId(null);
       await refreshAll();
     } catch (err) {

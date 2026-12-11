@@ -281,6 +281,7 @@ async def publish_post(
             rationale=decision.rationale,
             status=decision.status,
         )
+        decision.id = log_id
         if decision.passed and decision.status == "NOTIFIED":
             notified_decisions.append((decision, log_id))
 
